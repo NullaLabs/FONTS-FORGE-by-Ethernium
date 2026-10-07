@@ -9,6 +9,13 @@ import sys
 from pathlib import Path
 from fontTools.ttLib import TTFont
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # ──────────────────────────────────────────────────────────────────────
 # ANSI colors for terminal
 GREEN = "\033[92m"

@@ -10,6 +10,13 @@ from pathlib import Path
 import numpy as np
 from fontTools.ttLib import TTFont
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 def analyze_font(ttf_path: Path):
     if not ttf_path.exists():
         print(f"Error: Font file not found at {ttf_path}")
