@@ -66,3 +66,12 @@ Append-only operational record for this repository. Entries are added in chronol
 - The run stopped at the first repository (KAPTURA); the other three exports were not started. No ZIP or SHA-256 sidecar was produced by this attempt.
 - Corrected the shared exporter to use `.partial.zip` for the temporary archive while retaining collision refusal, post-compression file-existence checking, final rename, and cleanup limited to the temporary artifact.
 - The correction is source-committed but still requires a fresh execution on the user's Windows workstation. No ZIP is claimed as generated or verified.
+
+## 2027-01-01 — Full ZIP backup generated
+
+- The user executed the corrected exporter on Windows. The console reported `Verified ZIP` and a SHA-256 sidecar for this repository.
+- Filename: `FONTS-FORGE-by-Ethernium_PUBLIC_FULL_BACKUP_20270101T133132Z.zip`.
+- Captured `main` commit: `d27de7a83c7cd6db9d4c6215596312e55514d3cf`.
+- Recovery branch `backup/pre-consolidation-2027-01-01/main` passed the exporter's expected-SHA check at `396fd58d545a5fbc0848bf2973ed33aa0240b48e`.
+- Reported SHA-256: `0e10de7c3bbc8e39492894ca74a067b0d52c73bfb94bf38ebf2e0be3bb225239`.
+- Local creation is recorded from the user's PowerShell transcript. Independent archive opening, sidecar comparison and mirror/tree inspection remain pending.
