@@ -18,6 +18,8 @@
 [![Pipeline](https://img.shields.io/badge/engine-Subpixel%20Tracing%20%7C%20RDP%20Simplification-FFD700?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-Ethernium--Sym-blue?style=flat-square)](#license)
 
+**Start here:** [Getting Started](docs/GETTING_STARTED.md) · [Builder's field guide](USING_FONT_FORGE.md) · [Installation guide](INSTALL.html) · [Changelog](CHANGELOG.md)
+
 #### Languages
 [![ES](https://img.shields.io/badge/ES-white)](#) [![EN](https://img.shields.io/badge/EN-white)](#) [![JA](https://img.shields.io/badge/JA-white)](#) [![ZH](https://img.shields.io/badge/ZH-white)](#) [![DE](https://img.shields.io/badge/DE-white)](#) [![FR](https://img.shields.io/badge/FR-white)](#)
 
