@@ -11,14 +11,42 @@
   <img src="badges/badge-offline-craft.svg" alt="Offline Forge Zero-Cloud" width="280">
 </p>
 
-# FONTS FORGE by Ethernium: Programmatic Font Compiler & Glyph Synthesis Engine
+# FONTS-FORGE by Ethernium
+
+> **A local font-design and compilation studio: turn raster glyph sheets into editable vector outlines and installable font files.**
 
 [![Status](https://img.shields.io/badge/status-beta-FFC857?style=flat-square)](#project-status)
 [![Output](https://img.shields.io/badge/formats-TTF%20%7C%20WOFF%20%7C%20WOFF2-00E5FF?style=flat-square)](#)
 [![Pipeline](https://img.shields.io/badge/engine-Subpixel%20Tracing%20%7C%20RDP%20Simplification-FFD700?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-Ethernium--Sym-blue?style=flat-square)](#license-and-open-source-status)
 
-**Start here:** [Getting Started (EN)](docs/GETTING_STARTED.md) · [Primeros pasos (ES)](docs/GETTING_STARTED.es.md) · [Builder's field guide](USING_FONT_FORGE.md) · [Installation guide](INSTALL.html) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**Start here:** [Getting Started (EN)](docs/GETTING_STARTED.md) · [Primeros pasos (ES)](docs/GETTING_STARTED.es.md) · [Builder's field guide](USING_FONT_FORGE.md) · [Installation guide](INSTALL.html) · [Contributing](CONTRIBUTING.md)
+
+**Contents:** [What it does](#what-it-does) · [Quick start](#quick-start) · [Benchmarks](#measured--verified-benchmarks) · [Pipeline](#technical-pipeline-architecture) · [Structure](#repository-structure) · [Limitations](#honest-caveats--operational-boundaries) · [Status and license](#project-status)
+
+## What it does
+
+FONTS-FORGE is a local Python tool for converting raster character sheets into vector-based desktop and web fonts. It is intended for designers and developers who need to build or iterate on a glyph set, inspect the generated outlines, and produce TTF, WOFF or WOFF2 files.
+
+### Quick start
+
+1. Prepare a PNG glyph sheet with consistent rows, contrast and baseline alignment.
+2. Install the project and launch the local studio:
+
+```bash
+python -m pip install -e .
+font-forge studio
+```
+
+3. Open the local address printed by the command, load the sheet, review the detected glyphs and export the font.
+
+To build from a saved configuration instead, use:
+
+```bash
+font-forge build configs/ethernium.json
+```
+
+The studio runs locally; it is not a hosted web application. See the bilingual setup guides for environment details and troubleshooting.
 
 ---
 
