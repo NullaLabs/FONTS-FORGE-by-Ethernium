@@ -18,7 +18,7 @@
 [![Pipeline](https://img.shields.io/badge/engine-Subpixel%20Tracing%20%7C%20RDP%20Simplification-FFD700?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-Ethernium--Sym-blue?style=flat-square)](#license-and-open-source-status)
 
-**Start here:** [Getting Started (EN)](docs/GETTING_STARTED.md) · [Primeros pasos (ES)](docs/GETTING_STARTED.es.md) · [Builder's field guide](USING_FONT_FORGE.md) · [Installation guide](INSTALL.html) · [Changelog](CHANGELOG.md)
+**Start here:** [Getting Started (EN)](docs/GETTING_STARTED.md) · [Primeros pasos (ES)](docs/GETTING_STARTED.es.md) · [Builder's field guide](USING_FONT_FORGE.md) · [Installation guide](INSTALL.html) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
