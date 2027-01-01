@@ -3,8 +3,10 @@ param(
     [string]$OutputRoot = (Join-Path (Get-Location).Path "PUBLIC_REPO_BACKUPS"),
     [string]$Owner = "NullaLabs"
 )
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
 $RecoveryBranch = "backup/pre-consolidation-2027-01-01/main"
 $Repositories = @(
     @{ Name = "KAPTURA-by-Ethernium"; ExpectedRecoverySha = "0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b" },
@@ -12,6 +14,7 @@ $Repositories = @(
     @{ Name = "NullaLabs"; ExpectedRecoverySha = "c013c7909111e406259357eb73dd026a8d8aaec6" },
     @{ Name = "RYODAN-ART-CONTEST"; ExpectedRecoverySha = "424f133be3624d94196fa53f166f40a2df048ea6" }
 )
+
 function Invoke-GitChecked {
     param([string[]]$Arguments, [string]$WorkingDirectory)
     $output = & git -C $WorkingDirectory @Arguments 2>&1
@@ -20,12 +23,19 @@ function Invoke-GitChecked {
     }
     return ($output | Out-String).Trim()
 }
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Git was not found on PATH." }
-if (-not (Get-Command Expand-Archive -ErrorAction SilentlyContinue)) { throw "Expand-Archive is unavailable; use Windows PowerShell 5.1 or PowerShell 7." }
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw "Git was not found on PATH. Install Git for Windows and retry."
+}
+if (-not (Get-Command Expand-Archive -ErrorAction SilentlyContinue)) {
+    throw "Expand-Archive is unavailable. Use Windows PowerShell 5.1 or PowerShell 7."
+}
+
 New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
 $RunStamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("nullalabs-public-backup-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $TempRoot | Out-Null
+
 try {
     foreach ($Repository in $Repositories) {
         $Name = $Repository.Name
@@ -37,25 +47,45 @@ try {
         $MirrorContainer = Join-Path $PackageRoot "_git-mirror"
         $SnapshotArchive = Join-Path $TempRoot ($Name + "-main-snapshot.zip")
         $ZipPath = Join-Path $OutputRoot ($Name + "_PUBLIC_FULL_BACKUP_" + $RunStamp + ".zip")
-        if (Test-Path -LiteralPath $ZipPath) { throw "Refusing to overwrite an existing backup: $ZipPath" }
+
+        $PartialZip = $ZipPath + ".partial"
+        if ((Test-Path -LiteralPath $ZipPath) -or (Test-Path -LiteralPath ($ZipPath + ".sha256")) -or (Test-Path -LiteralPath $PartialZip)) {
+            throw "Refusing to overwrite an existing backup or partial export: $ZipPath"
+        }
+
         Write-Host "[$FullName] Cloning all Git refs..."
         & git clone --mirror $RemoteUrl $MirrorPath
         if ($LASTEXITCODE -ne 0) { throw "Mirror clone failed for $FullName" }
+
         $MainSha = Invoke-GitChecked -WorkingDirectory $MirrorPath -Arguments @("rev-parse", "refs/heads/main")
         $RecoverySha = Invoke-GitChecked -WorkingDirectory $MirrorPath -Arguments @("rev-parse", "refs/heads/$RecoveryBranch")
+
         if ($RecoverySha -ne $Repository.ExpectedRecoverySha) {
-            throw "Recovery ref mismatch for $FullName. Expected $($Repository.ExpectedRecoverySha), got $RecoverySha."
+            throw "Recovery ref mismatch for $FullName. Expected $($Repository.ExpectedRecoverySha), got $RecoverySha. No ZIP was produced for this repository."
         }
+
         New-Item -ItemType Directory -Force -Path $SnapshotRoot, $MirrorContainer | Out-Null
+        Write-Host "[$FullName] Exporting exact main tree ($MainSha)..."
         & git --git-dir=$MirrorPath archive --format=zip --output=$SnapshotArchive refs/heads/main
         if ($LASTEXITCODE -ne 0) { throw "Main source archive failed for $FullName" }
         Expand-Archive -LiteralPath $SnapshotArchive -DestinationPath $SnapshotRoot -Force
-        foreach ($RequiredFile in @("CONSOLIDATION_AUDIT.md","PUBLIC_REPOSITORIES_CONSOLIDATION_AUDIT.md","PUBLIC_REPO_RECOVERY_MANIFEST.json","BACKUP_EXPORT.md","ASSET_CATALOG.md")) {
-            if (-not (Test-Path -LiteralPath (Join-Path $SnapshotRoot $RequiredFile) -PathType Leaf)) {
-                throw "Required audit/catalog file missing in $FullName snapshot: $RequiredFile"
+
+        foreach ($RequiredFile in @(
+            "CONSOLIDATION_AUDIT.md",
+            "PUBLIC_REPOSITORIES_CONSOLIDATION_AUDIT.md",
+            "PUBLIC_REPO_RECOVERY_MANIFEST.json",
+            "BACKUP_EXPORT.md",
+            "ASSET_CATALOG.md"
+        )) {
+            $RequiredPath = Join-Path $SnapshotRoot $RequiredFile
+            if (-not (Test-Path -LiteralPath $RequiredPath -PathType Leaf)) {
+                throw "Required audit/catalog file is missing in $FullName main snapshot: $RequiredFile"
             }
         }
-        Copy-Item -LiteralPath $MirrorPath -Destination (Join-Path $MirrorContainer ($Name + ".git")) -Recurse
+
+        $MirrorDestination = Join-Path $MirrorContainer ($Name + ".git")
+        Copy-Item -LiteralPath $MirrorPath -Destination $MirrorDestination -Recurse
+
         $PackageManifest = [ordered]@{
             schema = "nullalabs.full-backup-package/v1"
             repository = $FullName
@@ -71,6 +101,7 @@ try {
             workflow_dispatch_or_deployment_executed = $false
         }
         $PackageManifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $PackageRoot "BACKUP_PACKAGE_MANIFEST.json") -Encoding UTF8
+
         @"
 FULL PUBLIC REPOSITORY BACKUP
 Repository: $FullName
@@ -92,14 +123,31 @@ The recovery branch remains available in the mirror:
 
 No GitHub workflows, runners, releases, or deployments are started by this backup script.
 "@ | Set-Content -LiteralPath (Join-Path $PackageRoot "BACKUP_README.txt") -Encoding UTF8
-        Compress-Archive -Path (Join-Path $PackageRoot "*") -DestinationPath $ZipPath -CompressionLevel Optimal
+
+        Write-Host "[$FullName] Creating ZIP..."
+        try {
+            Compress-Archive -Path (Join-Path $PackageRoot "*") -DestinationPath $PartialZip -CompressionLevel Optimal
+            if (-not (Test-Path -LiteralPath $PartialZip -PathType Leaf)) {
+                throw "ZIP compression did not produce an output file for $FullName"
+            }
+            Move-Item -LiteralPath $PartialZip -Destination $ZipPath
+        }
+        catch {
+            if (Test-Path -LiteralPath $PartialZip) {
+                Remove-Item -LiteralPath $PartialZip -Force
+            }
+            throw
+        }
         $Hash = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
         "$Hash  $(Split-Path -Leaf $ZipPath)" | Set-Content -LiteralPath ($ZipPath + ".sha256") -Encoding ASCII
-        Write-Host "[$FullName] ZIP: $ZipPath"
+        Write-Host "[$FullName] Verified ZIP: $ZipPath"
         Write-Host "SHA256: $Hash"
     }
 }
 finally {
-    if (Test-Path -LiteralPath $TempRoot) { Remove-Item -LiteralPath $TempRoot -Recurse -Force }
+    if (Test-Path -LiteralPath $TempRoot) {
+        Remove-Item -LiteralPath $TempRoot -Recurse -Force
+    }
 }
-Write-Host "All timestamped full backups were created. Existing ZIPs were never overwritten."
+
+Write-Host "All four timestamped full backups were created. Existing ZIPs were never overwritten."
