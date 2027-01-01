@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Font Forge Studio</title>
+<title>FONTS-FORGE Studio — Ethernium</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -98,29 +98,97 @@
   }
   .dl a:hover { border-color: var(--accent-dim); color: var(--accent); }
   .hint { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+/* --- Guided workflow and accessible interaction layer --- */
+.brand-lockup { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; }
+.brand-mark { color:var(--accent) !important; font-size:10px !important; font-weight:750; letter-spacing:.18em; }
+.header-subtitle { max-width:520px; line-height:1.45; }
+.workflow-guide {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;
+  padding:16px 24px 0; max-width:1600px; margin:0 auto;
+}
+.workflow-step {
+  display:flex; align-items:center; gap:12px; min-width:0;
+  padding:12px 14px; border:1px solid var(--line); border-radius:10px;
+  background:linear-gradient(135deg,var(--panel),rgba(18,21,29,.55));
+}
+.workflow-number {
+  display:grid; place-items:center; flex:0 0 34px; height:34px;
+  border:1px solid var(--accent-dim); border-radius:9px;
+  color:var(--accent); font-size:12px; font-weight:800;
+}
+.workflow-step strong,.workflow-step span:not(.workflow-number) { display:block; }
+.workflow-step strong { font-size:12px; color:var(--text); }
+.workflow-step div span { margin-top:2px; color:var(--muted); font-size:11px; line-height:1.4; }
+main { max-width:1600px; width:100%; }
+#drop { min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+#drop:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-color:var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+input, textarea, select, button { min-height:38px; }
+.nums input { min-height:32px; }
+.row-item input[type=text] { min-height:40px; }
+.card h2 { line-height:1.45; }
+#status { overflow-wrap:anywhere; }
+@media (max-width: 760px) {
+  header { padding:16px; align-items:flex-start; flex-direction:column; gap:5px; }
+  .workflow-guide { grid-template-columns:1fr; padding:12px 16px 0; gap:8px; }
+  main { padding:16px 16px 44px; gap:12px; }
+  .card { padding:13px; }
+  .grid2 { grid-template-columns:1fr; }
+  .nums { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #drop { min-height:150px; padding:28px 14px; }
+  #stage { max-height:52vh; }
+  #sample { font-size:clamp(28px,8vw,46px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
+
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Font Forge Studio</h1>
-  <span>drop an alphabet &rarr; get a typeface</span>
+  <div class="brand-lockup">
+    <h1>FONTS-FORGE</h1>
+    <span class="brand-mark">BY ETHERNIUM</span>
+  </div>
+  <span class="header-subtitle">A guided workspace for turning glyph sheets into usable typefaces.</span>
 </header>
+
+<section class="workflow-guide" aria-label="Typeface creation workflow">
+  <div class="workflow-step">
+    <span class="workflow-number">01</span>
+    <div><strong>Upload a sheet</strong><span>Choose a clear image of your glyphs.</span></div>
+  </div>
+  <div class="workflow-step">
+    <span class="workflow-number">02</span>
+    <div><strong>Review the detection</strong><span>Map characters and correct the baselines.</span></div>
+  </div>
+  <div class="workflow-step">
+    <span class="workflow-number">03</span>
+    <div><strong>Build and preview</strong><span>Set font metadata, then export the files.</span></div>
+  </div>
+</section>
 
 <main>
   <section>
     <div class="card" id="dropCard">
-      <div id="drop">
-        <strong>Drop a sheet image here</strong>
-        any alphabet, symbol set or specimen &middot; PNG, JPG, WEBP, BMP
+      <h2>01 / Upload your glyph sheet</h2>
+      <div id="drop" role="button" tabindex="0" aria-describedby="upload-help" aria-label="Choose or drop a glyph sheet image">
+        <strong>Choose an image or drop it here</strong>
+        PNG, JPG, WEBP or BMP · alphabets, symbols and specimens
       </div>
+      <p class="hint" id="upload-help">Use a sharp, high-contrast image with clearly separated rows. The image is processed by the local Studio service.</p>
     </div>
 
     <div class="card" id="stageCard" style="display:none">
-      <h2>Detected layout</h2>
+      <h2>02 / Review detected layout</h2>
       <div id="stage"><canvas id="canvas"></canvas></div>
       <div class="hint">
-        Cyan line = baseline, drag it to correct. Dashed = row band. Boxes = detected glyphs.
+        Cyan line = baseline (drag to adjust). Dashed lines = row bounds. Boxes = detected glyphs. Review the rows before building.
       </div>
     </div>
   </section>
@@ -128,7 +196,7 @@
   <aside>
     <div class="card" id="rowsCard" style="display:none">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
-        <h2 style="margin:0">Rows</h2>
+        <h2 style="margin:0">Character mapping</h2>
         <div style="display:flex; gap:6px;">
           <button type="button" class="ghost" id="presetAuto" style="padding:4px 8px; font-size:11px;" title="Auto-Match All Rows">⚡ Auto-Match</button>
           <button type="button" class="ghost" id="presetUpper" style="padding:4px 8px; font-size:11px;" title="Fill A-Z">A-Z</button>
@@ -137,27 +205,27 @@
         </div>
       </div>
       <div id="rows"></div>
-      <div class="hint">Type what each row spells, or use quick presets above. Leave a row empty to skip it.</div>
+      <div class="hint">Enter the characters in the same left-to-right order as the glyphs. Presets are starting points: verify every row count and symbol before building. Leave a row empty to skip it.</div>
     </div>
 
     <div class="card" id="metaCard" style="display:none">
-      <h2>Font</h2>
-      <div class="field"><label>Family name</label><input id="family" value="My Font"></div>
+      <h2>03 / Typeface settings</h2>
+      <div class="field"><label for="family">Family name</label><input id="family" value="My Font" autocomplete="off"></div>
       <div class="grid2">
-        <div class="field"><label>Style</label><input id="style" value="Regular"></div>
-        <div class="field"><label>Version</label><input id="version" value="1.0"></div>
+        <div class="field"><label for="style">Style</label><input id="style" value="Regular"></div>
+        <div class="field"><label for="version">Version</label><input id="version" value="1.0"></div>
       </div>
       <div class="grid2">
-        <div class="field"><label>Units per em</label><input id="upm" type="number" value="1024"></div>
-        <div class="field"><label>Side bearing</label><input id="lsb" type="number" value="80"></div>
+        <div class="field"><label for="upm">Units per em</label><input id="upm" type="number" value="1024"></div>
+        <div class="field"><label for="lsb">Side bearing</label><input id="lsb" type="number" value="80"></div>
       </div>
-      <div class="field"><label>Copyright</label><input id="copyright" placeholder="Your name"></div>
-      <div style="margin-top:14px"><button id="buildBtn" style="width:100%; padding:12px; font-size:14px;">✨ Build Perfect Font</button></div>
-      <div id="status"></div>
+      <div class="field"><label for="copyright">Copyright</label><input id="copyright" placeholder="Your name" autocomplete="off"></div>
+      <div style="margin-top:14px"><button id="buildBtn" style="width:100%; padding:12px; font-size:14px;">Build typeface</button></div>
+      <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
 
     <div class="card" id="preview">
-      <h2>Preview</h2>
+      <h2>04 / Preview and export</h2>
       <div id="sample">ABCDEFG abcdefg 0123456789</div>
       <input id="sampleText" value="ABCDEFG abcdefg 0123456789">
       <div class="dl" id="downloads"></div>
@@ -179,6 +247,20 @@ let refineTimer = null;
 // ---------- upload ----------
 
 const drop = $('drop');
+
+function setDropMessage(title, message) {
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  drop.replaceChildren(heading, document.createTextNode(message));
+}
+
+drop.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    ev.preventDefault();
+    drop.click();
+  }
+});
+
 drop.addEventListener('click', () => {
   const picker = document.createElement('input');
   picker.type = 'file';
@@ -197,7 +279,7 @@ drop.addEventListener('drop', ev => {
 
 async function upload(file) {
   setStatus('Analysing sheet…');
-  drop.innerHTML = '<strong>' + file.name + '</strong>analysing…';
+  setDropMessage(file.name, 'Analysing sheet…');
   try {
     const res = await fetch('/api/analyze', {
       method: 'POST',
@@ -219,11 +301,11 @@ async function upload(file) {
     setStatus(analysis.rows.length + ' rows detected'
       + (analysis.inverted ? ' · polarity inverted' : '')
       + (analysis.deskew_angle ? ' · deskewed ' + analysis.deskew_angle + '°' : ''), 'good');
-    drop.innerHTML = '<strong>' + file.name + '</strong>drop another to start over';
+    setDropMessage(file.name, 'Analysis complete. Drop another image here to start over.');
     refine();
   } catch (err) {
     setStatus(err.message, 'bad');
-    drop.innerHTML = '<strong>Drop a sheet image here</strong>' + err.message;
+    setDropMessage('Could not analyse this image', err.message);
   }
 }
 
