@@ -29,17 +29,17 @@ The recovery branches were queried after creation and their commit SHAs matched 
 ### KAPTURA by Synkron
 - Repository identity in README was updated from “KAPTURA by Ethernium” to “KAPTURA by Synkron”.
 - GitHub repository slug remains `KAPTURA-by-Ethernium` to preserve existing URLs, Pages references, package metadata and integrations until a separate migration review.
-- Added local and cross-repository consolidation audits, an asset catalog and a recovery/ZIP export manifest.
-- Existing application structure (CSS, fonts, icons, JS, daemon, docs, scripts and tests) was already comparatively organized; no application source or assets were changed.
-- CI on the README consolidation commit succeeded. The README-only change did not fall within the inspected Pages workflow path filter.
+- Added a local consolidation audit. Existing application structure (CSS, fonts, icons, JS, daemon, docs, scripts and tests) was already comparatively organized; no application source or assets were changed.
+- Baseline CI and Pages workflows were inspected; CI and Pages on the baseline commit had succeeded.
+- The README-only change did not fall within the inspected Pages workflow path filter. CI on the consolidation commit succeeded.
 
 ### Fonts Forge by Ethernium
 - Baseline root contained two historical backup trees (approximately 47.8 MB combined) and an orphan Git submodule pointer `_clean_deploy` without a `.gitmodules` file.
 - Those two backup trees and the orphan gitlink were removed from active `main` only after the complete baseline was anchored in the recovery branch.
 - The README incorrectly displayed an MIT badge and claimed an MIT license while `LICENSE.txt` and `pyproject.toml` used custom restrictive Ethernium Sym terms. The README now explicitly says the repository is not MIT and not an OSI-approved Open Source project.
 - A later cleanup moved the legacy creator/distribution directories out of the active root. Nineteen non-identical or unique legacy files were retained under `archive/legacy-font-creator/` and `archive/legacy-font-distribution/` using their existing Git blob SHAs. Files with identical blob SHAs remain at canonical active paths; all original layout/content is recoverable from the recovery branch.
-- Added `ASSET_CATALOG.md`, replaced the placeholder roadmap with an explicit backlog, and added shared audit/recovery/backup-export files.
-- Quality CI on the cleanup checkpoint succeeded. Re-run CI after the shared backup metadata commit and repeat a clean-checkout package build before public release.
+- Added `ASSET_CATALOG.md` and replaced the placeholder roadmap with an explicit, non-committal backlog.
+- Quality CI on both consolidation checkpoints succeeded. The complete clean-checkout package test/build should still be repeated locally before a public release is claimed.
 
 ### NullaLabs public profile
 - The profile README's KAPTURA heading now identifies KAPTURA by Synkron.
@@ -47,7 +47,6 @@ The recovery branches were queried after creation and their commit SHAs matched 
 - Duplicate public paths were not removed because they may be stable README or external links.
 - `update_companion.py` remains at its current root path because the scheduled companion telemetry workflow calls that exact path.
 - Profile-contract CI and the automatically triggered companion telemetry workflow completed successfully on the consolidation checkpoint. The telemetry workflow was not manually dispatched.
-- Shared audit, recovery manifest and ZIP exporter are being embedded in the profile repo as the canonical cross-project backup guidance.
 
 ### RYODAN // SPACE MAVE
 - The repository contained machine-specific local paths and relied on an external Puppeteer installation outside the repository. The local server also bound to all interfaces and enabled wildcard CORS although the studio serves same-origin assets.
@@ -81,8 +80,15 @@ Workflow status refers to the exact commits shown, not automatically to later do
 
 ## Remaining work
 
-- Re-run/verify CI for commits created after shared backup files are added.
+- Re-run/verify CI for commits created after the checkpoints above when their corresponding workflows trigger.
 - Validate KAPTURA full product claims against evidence, review installation/security/community documents and assess whether the GitHub slug can be migrated safely.
 - For Fonts Forge, perform a clean checkout package build, font QA and verify source-distribution contents; preserve the custom license until a deliberate legal decision is made.
 - For RYODAN, install dependencies on a clean machine, run capture helpers, validate FFmpeg/NVENC, compare produced media hashes and complete artwork/audio/vendor rights review before any OS license is considered.
 - Perform a cross-repository secret/license/reference scan and continue appending findings here and to each local audit.
+
+
+## 2027-01-01 — ZIP exporter integrity hardening
+
+- Hardened `BACKUP_EXPORT.ps1` to write each archive to a `.partial` path first, verify that the file exists, then move it into its final timestamped name.
+- The exporter now refuses to overwrite existing ZIPs, SHA-256 sidecars or stale partial files. A compression failure removes only the newly created partial output; it does not alter an earlier backup.
+- This is a source-level hardening change. The PowerShell export script has not yet been executed in this session, and no repository ZIP has been generated.
