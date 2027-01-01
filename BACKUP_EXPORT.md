@@ -21,6 +21,8 @@ This is a local, read-only export procedure for the four public repositories und
 
 ## Run
 
+From a PowerShell terminal in a writable directory:
+
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\BACKUP_EXPORT.ps1 -OutputRoot .\PUBLIC_REPO_BACKUPS
@@ -30,12 +32,14 @@ The script creates one timestamped ZIP per repository and a separate `.sha256` f
 
 ## Restore
 
-Inside a ZIP, `source-snapshot/` is the browsable `main` tree. The `_git-mirror/<repo>.git/` directory contains full Git history and refs. Clone from the mirror:
+Inside a ZIP, `source-snapshot/` is the browsable `main` tree. The `_git-mirror/<repo>.git/` directory contains full Git history and refs. Clone from the mirror to restore a working repository:
 
 ```powershell
 git clone .\_git-mirror\KAPTURA-by-Ethernium.git .\KAPTURA-by-Ethernium
 git -C .\KAPTURA-by-Ethernium checkout main
 ```
+
+The recovery branch can be checked out from that mirror after cloning.
 
 ## Safety boundary
 
