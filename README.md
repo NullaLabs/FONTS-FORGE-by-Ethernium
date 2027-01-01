@@ -68,8 +68,19 @@ graph TD
 
 ## Repository Structure
 
-1. **`ETHERNIUM FONT/`**: Contains compiled, production-ready font files (`.ttf`, `.woff`, `.woff2`), web font showcases, and text converters.
-2. **`ETHERNIUM FONT CREATOR/`**: Contains the `font_forge` engine, JSON configuration templates, and calibration tools to generate new typography from raster sheets.
+The active project uses one canonical implementation and a small set of clearly named directories:
+
+- **`font_forge/`** — current Python compiler and local studio package.
+- **`configs/`** — canonical font build configurations and reusable templates.
+- **`tools/`** — supported calibration, validation, analysis and build utilities.
+- **`tests/`** — automated regression tests.
+- **`docs/`** — project documentation, evidence and presentation material.
+- **`badges/`** — repository and capability badges.
+- **`archive/legacy-font-creator/`** — historical creator files that differ from the current canonical implementation.
+- **`archive/legacy-font-distribution/`** — superseded font binaries, previews and build metadata retained for provenance.
+- **Root font files** — current Ethernium Sym TTF/WOFF/WOFF2 deliverables and launcher/build entry points.
+
+The previous `ETHERNIUM FONT CREATOR/` and `ETHERNIUM FONT/` directory trees were removed from the active root after their non-identical historical files were retained under `archive/`. Files identical to canonical root counterparts remain available at their canonical paths. The complete pre-consolidation tree also remains available on the recovery branch.
 
 ---
 
@@ -90,6 +101,8 @@ This repository is governed by the **NullaLabs Sovereign Directives**:
 
 ---
 
-## License
+## License and Open-Source Status
 
-This repository is **not licensed under MIT**. The source, compiler tooling and included font artifacts are covered by the custom **Ethernium Sym Font License** in [LICENSE.txt](LICENSE.txt). Its terms include restrictions on standalone resale and redistribution. Review the license before using, modifying or redistributing any part of this repository.
+This repository is **not an OSI-approved Open Source project** under its current license. The source, compiler tooling and included Ethernium Sym font artifacts are governed by the custom **Ethernium Sym Font License** in [LICENSE.txt](LICENSE.txt), which includes restrictions on standalone resale and redistribution.
+
+The source is publicly inspectable, but public visibility does not grant unrestricted Open Source rights. Review the complete license before using, modifying or redistributing any part of this repository.

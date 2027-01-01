@@ -31,3 +31,30 @@ Append-only operational record for this repository. Entries are added in chronol
 - This consolidation commit is expected to trigger the repository's existing `quality.yml` workflow on `main`; that result must be checked after the commit.
 - No local test suite was executed in this environment because a complete repository checkout could not be obtained; the GitHub connector exposes file/tree reads but not binary archive downloads here.
 - No releases or deployments are configured by the inspected `quality.yml` workflow.
+
+
+## 2027-01-01 — Canonical root cleanup and legacy preservation
+
+### Baseline
+- Consolidation started from commit `470c5f26d42a031e16e8de120a20b762c8b5de8b`.
+- Verified recovery branch `backup/pre-consolidation-2027-01-01/main` remains anchored to pre-consolidation commit `396fd58d545a5fbc0848bf2973ed33aa0240b48e`.
+- The two legacy directories still contained substantial code/assets. Direct relative-path blob comparisons showed that 70 creator files and 8 distribution files were identical to canonical root files; these were already retained in their canonical paths.
+- Divergent and unique creator files were identified and preserved: 12 differing files plus unique `README_CREATOR.md`.
+- Divergent and unique distribution files were identified and preserved: 5 differing files plus unique `glyph_atlas.png`.
+
+### Applied changes
+- Copied the 19 divergent/unique legacy files into `archive/legacy-font-creator/` and `archive/legacy-font-distribution/` using their existing Git blob SHAs; no binary content was regenerated.
+- Removed the two legacy directories from the active root. Byte-identical files remain at their canonical root paths; all former files remain recoverable through the exact recovery branch/history.
+- Updated the README repository structure to document canonical paths and archive boundaries.
+- Clarified that the custom Ethernium Sym terms do not constitute an OSI-approved Open Source license.
+- Added `ASSET_CATALOG.md` to document current code, distributables, docs and preserved archive content.
+
+### Validation
+- Before updating `main`, all 19 archive target files were resolved to exact pre-change blob SHAs.
+- No source implementation, canonical font file, configuration used by the active package, or test file was changed.
+- The existing pytest collection is restricted to `tests/`; legacy directories were outside test discovery.
+- The CI workflow must be inspected after the commit before this step is marked CI-validated.
+
+### Remaining work
+- Continue reviewing root-level generated/UI assets and scripts for stable references before any further relocation.
+- Validate package build and font artifact reproducibility on a clean checkout.
