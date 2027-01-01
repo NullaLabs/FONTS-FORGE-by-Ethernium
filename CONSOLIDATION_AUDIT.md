@@ -58,3 +58,11 @@ Append-only operational record for this repository. Entries are added in chronol
 ### Remaining work
 - Continue reviewing root-level generated/UI assets and scripts for stable references before any further relocation.
 - Validate package build and font artifact reproducibility on a clean checkout.
+
+
+## 2027-01-01 — PowerShell backup export correction
+
+- The user ran the committed full-backup exporter on Windows. KAPTURA mirror cloning and exact `main` tree export completed, but `Compress-Archive` rejected the temporary destination because its filename ended in `.partial` rather than `.zip`.
+- The run stopped at the first repository (KAPTURA); the other three exports were not started. No ZIP or SHA-256 sidecar was produced by this attempt.
+- Corrected the shared exporter to use `.partial.zip` for the temporary archive while retaining collision refusal, post-compression file-existence checking, final rename, and cleanup limited to the temporary artifact.
+- The correction is source-committed but still requires a fresh execution on the user's Windows workstation. No ZIP is claimed as generated or verified.
