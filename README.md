@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NullaLabs/NULLA-LABS/main/banners/ethernium_header.png?raw=true" alt="Fonts Forge by Ethernium Official Header">
+  <img src="fonts-forge-obsidian-header.svg" alt="Fonts Forge by Ethernium Official Header">
 </p>
 
 <p align="center">
