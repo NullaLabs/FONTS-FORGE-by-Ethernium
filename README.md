@@ -16,7 +16,7 @@
 [![Status](https://img.shields.io/badge/status-production--ready-00FF9D?style=flat-square)](#)
 [![Output](https://img.shields.io/badge/formats-TTF%20%7C%20WOFF%20%7C%20WOFF2-00E5FF?style=flat-square)](#)
 [![Pipeline](https://img.shields.io/badge/engine-Subpixel%20Tracing%20%7C%20RDP%20Simplification-FFD700?style=flat-square)](#)
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](#license)
+[![License](https://img.shields.io/badge/license-Ethernium--Sym-blue?style=flat-square)](#license)
 
 #### Languages
 [![ES](https://img.shields.io/badge/ES-white)](#) [![EN](https://img.shields.io/badge/EN-white)](#) [![JA](https://img.shields.io/badge/JA-white)](#) [![ZH](https://img.shields.io/badge/ZH-white)](#) [![DE](https://img.shields.io/badge/DE-white)](#) [![FR](https://img.shields.io/badge/FR-white)](#)
@@ -92,4 +92,4 @@ This repository is governed by the **NullaLabs Sovereign Directives**:
 
 ## License
 
-Licensed under the **MIT Sovereign License**.
+This repository is **not licensed under MIT**. The source, compiler tooling and included font artifacts are covered by the custom **Ethernium Sym Font License** in [LICENSE.txt](LICENSE.txt). Its terms include restrictions on standalone resale and redistribution. Review the license before using, modifying or redistributing any part of this repository.

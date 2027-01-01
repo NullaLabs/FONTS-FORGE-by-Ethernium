@@ -1,0 +1,33 @@
+# Consolidation Audit Log
+
+Append-only operational record for this repository. Entries are added in chronological order; this file is not a release/version history.
+
+## 2027-01-01 — Initial public-repository consolidation
+
+### Baseline and recovery
+- Repository: `NullaLabs/FONTS-FORGE-by-Ethernium`
+- Default branch before changes: `main`
+- Pre-change commit: `396fd58d545a5fbc0848bf2973ed33aa0240b48e`
+- Verified recovery branch: `backup/pre-consolidation-2027-01-01/main`
+- Recovery branch points to the exact pre-change commit SHA above.
+
+### Findings
+- The root contained two historical backup trees:
+  - `BACKUP ETHERNIUM SYM II - FINAL COMPLETO`: 160 files, 31,975,362 bytes; subtree SHA `c3ebc2f4ca50f94f6d2214e8bc5f4875e11dbb96`.
+  - `BACKUP ETHERNIUM SYM INTOCABLE`: 68 files, 15,841,852 bytes; subtree SHA `60c00a2af4600816cd161adeeadd52284a590b8c`.
+- Many backup files had identical Git blob SHAs to canonical files; they are historical copies, not active source roots.
+- `_clean_deploy` was a Git submodule pointer (mode `160000`) with no `.gitmodules` file. Its object pointer is preserved in the pre-change recovery branch.
+- `pytest.ini` sets `testpaths = tests`; moving historical backup trees out of `main` does not alter pytest discovery.
+- The README used an MIT badge and claimed an “MIT Sovereign License”, while `LICENSE.txt` and `pyproject.toml` define a custom `LicenseRef-Ethernium-Sym` license with standalone resale/redistribution restrictions.
+
+### Applied changes
+- Removed both historical backup trees from the active `main` tree. Their complete pre-change contents remain reachable from the verified recovery branch and the earlier Git history.
+- Removed the orphan `_clean_deploy` gitlink from the active tree. It remains present in the recovery branch.
+- Corrected the README license badge and wording to identify the custom Ethernium Sym Font License and explicitly state that it is not MIT.
+- No source-code, font binary, configuration, test, or build-script files were modified in this operation.
+
+### Validation and limits
+- Pre-change GitHub Actions quality run `41180004841` passed on the exact pre-change commit.
+- This consolidation commit is expected to trigger the repository's existing `quality.yml` workflow on `main`; that result must be checked after the commit.
+- No local test suite was executed in this environment because a complete repository checkout could not be obtained; the GitHub connector exposes file/tree reads but not binary archive downloads here.
+- No releases or deployments are configured by the inspected `quality.yml` workflow.
